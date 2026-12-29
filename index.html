@@ -300,8 +300,6 @@
 </main>
 <!-- "Export view-only copy" puts the data here. Leave empty. -->
 <script id="embedded" type="application/json"></script>
-<!-- The association data. Loads automatically, also when the page is opened from disk. -->
-<script src="data.js"></script>
 
 <dialog id="dialog">
   <form id="dialogForm" method="dialog">
@@ -377,24 +375,6 @@ async function drive(request) {
   }
   if (result.error) throw new Error(result.error);
   return result;
-}
-
-// An empty Drive file can be filled once from the data.js next to this page.
-async function offerUpload() {
-  const local = window.APP_DATA;
-  if (!local || !(local.flats.length || local.transactions.length)) return;
-  // data.js may say which Drive version it was prepared from. Once uploaded, that version is gone.
-  const prepared = local.replacesRevision === data.revision;
-  const empty = !data.flats.length && !data.transactions.length;
-  if (!prepared && !empty) return;
-  if (!confirm(prepared ? 'data.js has an update with the flats and their payments. Replace the Google Drive records with it?'
-                        : 'Google Drive has no records yet. Copy the records from data.js into Google Drive?')) return;
-  const next = checkData(structuredClone(local));
-  delete next.auth;
-  delete next.replacesRevision;
-  next.revision = data.revision || 0;
-  await writeFile(next);
-  data = next;
 }
 
 /* ---------- JSON data file ---------- */
@@ -1187,8 +1167,6 @@ const actions = {
           drivePassword = values.password;
           session.set(values.password);
           loggedIn = true;
-          try { await offerUpload(); }
-          catch (err) { alert(err.message); }
           return;
         }
         if (!await checkPassword(values.username, values.password)) throw new Error('Wrong username or password.');
@@ -1298,6 +1276,16 @@ document.addEventListener('submit', async e => {
 
 window.addEventListener('beforeunload', e => { if (unsaved) e.preventDefault(); });
 
+// data.js is only used when there is no Google Drive link.
+function loadDataFile() {
+  return new Promise(done => {
+    const script = document.createElement('script');
+    script.src = 'data.js';
+    script.onload = script.onerror = done;
+    document.body.appendChild(script);
+  });
+}
+
 async function start() {
   let saved = null;
   try { saved = localStorage.getItem('theme'); } catch {}
@@ -1320,6 +1308,7 @@ async function start() {
       }
       if (!loggedIn) data = checkData(await drive());
     } else {
+      await loadDataFile();
       if (!window.APP_DATA) throw new Error('data.js was not found or has a mistake in it. Keep it in the same folder as this page.');
       data = checkData(window.APP_DATA);
     }
