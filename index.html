@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <style>
+  .cards[hidden] { display:none !important; }
   :root { color-scheme:light; --bg:#f4f8f5; --glass:rgba(255,255,255,.72); --solid:#fff; --soft:rgba(0,102,106,.07); --text:#0c2b2d; --muted:#557072; --line:rgba(0,70,72,.12);
           --brand:#00666a; --brand2:#3f8f16; --bar:#00807f; --good:#0b7a43; --bad:#c2342b; --warn:#8a5a00;
           --goodbg:rgba(16,185,129,.15); --badbg:rgba(239,68,68,.13); --warnbg:rgba(245,158,11,.18); --aurora:.55; --shadow:0 20px 45px -28px rgba(0,60,55,.4); }
@@ -1162,7 +1163,7 @@ function render() {
   $('shareBtn').hidden = !loggedIn;
   $('saveBtn').hidden = !unsaved;
   $('tabs').hidden = !data;
-  document.querySelector('.cards').hidden = !data;
+  document.querySelector('.cards').hidden = true; // shown below, on the first tab only
   if (!data) {
     $('who').textContent = '';
     $('view').innerHTML = `<section class="card"><h2>Data not loaded</h2><p class="error">${esc(loadError)}</p>${DRIVE_URL ? '<p><b>Opened from WhatsApp?</b> Its viewer cannot go online. Close this, open the file from your phone\'s Files app and choose Chrome.</p>' : ''}</section>`;
@@ -1175,6 +1176,7 @@ function render() {
   if (admin) $('loginBtn').hidden = true;
   $('settingsTab').hidden = !admin;
   if (!admin && tab === 'settings') tab = 'statement';
+  document.querySelector('.cards').hidden = tab !== 'statement';
 
   const bank = balance('bank'), cash = balance('cash');
   $('balBank').textContent = rupees(bank);
