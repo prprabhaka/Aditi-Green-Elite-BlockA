@@ -85,8 +85,24 @@
   .pill.good { background:var(--goodbg); } .pill.bad { background:var(--badbg); } .pill.warn { background:var(--warnbg); }
   .flat { display:inline-block; min-width:46px; text-align:center; padding:4px 10px; border-radius:12px; background:var(--soft); color:var(--brand); font-weight:700; }
   .matrix th, .matrix td { padding:5px 4px; text-align:center; border:0; }
+  .matrix th, .matrix td { padding:6px 2px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .matrix tbody tr:last-child td { border-bottom:0; }
+  .matrix tbody tr:hover td { background:color-mix(in srgb, var(--brand) 6%, var(--solid)); }
+  .matrix th.person, .matrix td.person { text-align:left; padding-left:8px; padding-right:6px; }
+  .matrix td.person { white-space:normal; min-width:112px; font-size:12px; font-weight:500; line-height:1.35; }
+  .svc-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(280px,100%), 1fr)); gap:12px; }
+  .svc { background:var(--solid); border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .svc header { all:unset; display:flex; justify-content:space-between; align-items:start; gap:8px; }
+  .svc h3 { margin:0; font-size:15px; }
+  .svc dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:0; font-size:12.5px; }
+  .svc dt { color:var(--muted); } .svc dd { margin:0; text-align:right; font-weight:500; overflow-wrap:anywhere; }
+  .svc p { margin:0; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .svc button { align-self:flex-start; margin-top:auto; }
+  .tenant { display:inline-block; padding:2px 8px; border-radius:8px; background:var(--soft); color:var(--brand); }
+  .none-yet { color:var(--muted); }
   .matrix th:first-child, .matrix td:first-child { position:sticky; left:0; background:var(--solid); text-align:left; }
-  .cell { min-width:64px; padding:5px 8px; border:0; border-radius:10px; font-size:12px; font-weight:600; display:inline-block; background:var(--soft); }
+  .cell { min-width:54px; padding:6px 4px; border:0; border-radius:10px; font-size:12px; font-weight:600; display:inline-block; background:var(--soft); }
+  .cell.blank { background:none; box-shadow:inset 0 0 0 1px var(--line); color:var(--muted); }
   .cell.online { background:rgba(0,128,127,.17); } .cell.cash { background:var(--warnbg); color:var(--warn); } .cell.none { background:var(--badbg); color:var(--bad); }
   .empty { color:var(--muted); text-align:center; padding:26px; }
   .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
@@ -127,6 +143,12 @@
   .subtabs button[data-id=expense].active { background:linear-gradient(120deg, #b42318, #e0483b); }
   .subtabs button[data-id=income].active { background:linear-gradient(120deg, #066038, #0f8a55); }
   .subtabs button[data-id=transfer].active { background:linear-gradient(120deg, #00474b, #00807f); }
+
+  .modes { display:flex; justify-content:flex-end; gap:6px; margin:-4px 0 10px; }
+  .modes button { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--muted); }
+  .modes button.active, .modes button.active:hover { background:var(--text); border-color:var(--text); color:var(--bg); }
+  .modes svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  @media screen and (max-width:640px) { .modes button { flex:1; justify-content:center; padding:9px 6px; } }
 
   /* ---- card rows ---- */
   table.txn { border-collapse:separate; border-spacing:0 8px; }
@@ -209,7 +231,7 @@
       display:flex; gap:2px; padding:6px; border-radius:22px; background:var(--solid); box-shadow:0 12px 34px -8px rgba(0,30,30,.4); overflow:visible; }
     nav button, nav button:first-child { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 1px; border-radius:16px; font-size:10.5px; line-height:1.2; white-space:nowrap; }
     nav button:hover { transform:none; }
-    nav .ico { display:block; font-size:20px; line-height:1.15; }
+    nav .ico { display:block; width:22px; height:22px; margin-bottom:2px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     nav .short { display:block; }
     nav .full { display:none; }
     .bar.onerow { flex-wrap:wrap; gap:6px; }
@@ -218,6 +240,7 @@
     .bar.onerow > input, .bar.onerow > button { height:44px; }
     .bar.onerow .long { display:none; }
   }
+  @media screen and (max-width:440px) { nav button, nav button:first-child { flex:1 1 auto; font-size:9.5px; letter-spacing:-.01em; padding-left:2px; padding-right:2px; } }
   @media screen and (max-width:345px) { nav { left:4px; right:4px; padding:5px 3px; gap:0; } nav button, nav button:first-child { font-size:9px; letter-spacing:-.02em; padding-left:0; padding-right:0; } }
   @media screen and (max-width:345px) { .cards .card:not(.total) span { font-size:11px; white-space:nowrap; padding-right:0; margin-top:24px; } .bar.onerow > button, .bar.onerow > button[data-action^=add] { padding:8px 9px; } .bar.onerow > input[type=month] { font-size:14px !important; padding-left:8px; padding-right:4px; } }
   @media screen and (max-width:640px) { .cards { margin-bottom:16px; } }
@@ -253,6 +276,43 @@
   .log time { font-size:12px; color:var(--muted); white-space:nowrap; }
   @media screen and (max-width:640px) { .log li { grid-template-columns:auto 1fr; } .log time { justify-self:end; } .log .what { grid-column:1 / -1; grid-row:2; } }
   /* ---- login ---- */
+  /* ---- add / edit popups ---- */
+  dialog:not(.login) { padding:0; overflow:hidden; max-height:92vh; max-height:92dvh; }
+  dialog:not(.login)[open] { display:flex; flex-direction:column; }
+  dialog:not(.login) form { display:flex; flex-direction:column; min-height:0; }
+  .dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .dialog-head h2 { margin:0; outline:none; }
+  dialog:not(.login) .dialog-head { padding:18px 22px 12px; border-bottom:1px solid var(--line); }
+  .dialog-x { width:36px; height:36px; flex:none; padding:0; border-radius:50%; }
+  dialog:not(.login) #dialogBody { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 12px; align-content:start; overflow-y:auto; overscroll-behavior:contain; padding:16px 22px; min-height:0; }
+  dialog:not(.login) #dialogBody > [hidden] { display:none; }
+  dialog:not(.login) :is([data-row="type"], [data-row="mode"], [data-row="amount"], [data-row="description"], [data-row="notes"], [data-row="name"], .del), dialog.payment [data-row="date"] { grid-column:1 / -1; }
+  dialog:not(.login) label input, dialog:not(.login) label select { min-height:46px; border-radius:14px; }
+  dialog:not(.login) [data-row="amount"] input { font-size:22px !important; font-weight:700; }
+  dialog:not(.login) .dialog-foot { padding:10px 22px 16px; border-top:1px solid var(--line); }
+  dialog:not(.login) .error { margin:0; }
+  dialog:not(.login) .error:not(:empty) { margin-bottom:8px; }
+  dialog:not(.login) .actions { margin:0; }
+  dialog:not(.login) .actions button { min-height:46px; min-width:110px; }
+  .choice { border:0; margin:0; padding:0; min-width:0; }
+  .choice legend { font-size:12px; font-weight:600; color:var(--muted); padding:0; margin-bottom:4px; }
+  .choice div { display:flex; gap:4px; padding:4px; background:var(--soft); border-radius:16px; }
+  .choice label { flex:1; position:relative; display:block; }
+  .choice input { position:absolute; opacity:0; width:1px; height:1px; }
+  .choice span { display:flex; align-items:center; justify-content:center; min-height:40px; border-radius:12px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; text-align:center; }
+  .choice input:checked + span { background:linear-gradient(120deg, #00474b, #00666a); color:#fff; }
+  .choice input:focus-visible + span { outline:2px solid var(--brand); outline-offset:1px; }
+  dialog.login .dialog-head { justify-content:center; margin-bottom:12px; }
+  dialog.login .dialog-x { display:none; }
+  @media screen and (max-width:640px) {
+    dialog:not(.login) { width:100%; max-width:100%; margin:auto 0 0; border-width:1px 0 0; border-radius:24px 24px 0 0; }
+    dialog:not(.login) #dialogBody { grid-template-columns:minmax(0,1fr); padding:14px 16px; }
+    dialog:not(.login) .dialog-head { padding:14px 16px 10px; }
+    dialog:not(.login) .dialog-foot { padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
+    dialog:not(.login) .actions button { flex:1; min-width:0; min-height:50px; }
+    dialog:not(.login) .actions button.primary { flex:2; }
+  }
+
   .login-head { display:none; }
   dialog.login { width:min(400px, 92vw); padding:0 26px 24px; overflow-x:hidden; }
   dialog.login .login-head { display:block; text-align:center; margin:0 -26px 18px; padding:20px 20px 12px; background:#fff; border-bottom:4px solid; border-image:linear-gradient(90deg, #00565a, #3f8f16) 1; }
@@ -293,11 +353,12 @@
   </div>
 
   <nav id="tabs">
-    <button data-tab="statement" class="active"><span class="ico" aria-hidden="true">📄</span><span class="full">Monthly statement</span><span class="short">Statement</span></button>
-    <button data-tab="transactions"><span class="ico" aria-hidden="true">💳</span><span class="full">All transactions</span><span class="short">Transactions</span></button>
-    <button data-tab="flats"><span class="ico" aria-hidden="true">🏠</span><span class="full">Flat maintenance</span><span class="short">Flats</span></button>
-    <button data-tab="categories"><span class="ico" aria-hidden="true">📊</span><span class="full">Categories</span><span class="short">Categories</span></button>
-    <button data-tab="settings" id="settingsTab" hidden><span class="ico" aria-hidden="true">⚙️</span><span class="full">Settings</span><span class="short">Settings</span></button>
+    <button data-tab="statement" class="active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="full">Monthly statement</span><span class="short">Statement</span></button>
+    <button data-tab="transactions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg><span class="full">All transactions</span><span class="short">Transactions</span></button>
+    <button data-tab="flats"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h1m3 0h0M8 11h1m3 0h0M8 15h1m3 0h0"/></svg><span class="full">Flat maintenance</span><span class="short">Flats</span></button>
+    <button data-tab="categories"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15.500 3.700a9 9 0 0 1 4.800 4.800H15.500z"/></svg><span class="full">Categories</span><span class="short">Categories</span></button>
+    <button data-tab="services"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.700 6.300a4 4 0 0 0-5.400 5.200L3.500 17.300a2.100 2.100 0 0 0 3 3l5.800-5.800a4 4 0 0 0 5.200-5.400l-2.600 2.600-2.500-.5-.5-2.500z"/></svg><span class="full">Renewals/Services</span><span class="short">Services</span></button>
+    <button data-tab="settings" id="settingsTab" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="full">Settings</span><span class="short">Settings</span></button>
   </nav>
 
   <div id="view"></div>
@@ -311,12 +372,17 @@
       <img id="loginLogo" alt="Aditi Green Elite - Block A">
       <p>Sign in to add and edit records</p>
     </div>
-    <h2 id="dialogTitle"></h2>
+    <div class="dialog-head">
+      <h2 id="dialogTitle" tabindex="-1" autofocus></h2>
+      <button type="button" class="dialog-x" data-action="close" aria-label="Close">✕</button>
+    </div>
     <div id="dialogBody" class="grid"></div>
-    <p class="error" id="dialogError"></p>
-    <div class="actions">
-      <button type="button" data-action="close">Cancel</button>
-      <button type="submit" class="primary" id="dialogSave">Save</button>
+    <div class="dialog-foot">
+      <p class="error" id="dialogError" role="alert"></p>
+      <div class="actions">
+        <button type="button" data-action="close">Cancel</button>
+        <button type="submit" class="primary" id="dialogSave">Save</button>
+      </div>
     </div>
   </form>
 </dialog>
@@ -348,6 +414,7 @@ const noFilters = () => ({ year:'', month:'', category:'', mode:'', search:'' })
 let filters = noFilters();
 let txnTab = 'expense';   // income, expense or transfer
 let stTab = 'expense';    // the same, for the monthly statement
+let stMode = '';          // statement rows: all (''), 'bank' (online) or 'cash'
 let catMonth = '';
 let catYear = '';
 let catTab = 'expense';
@@ -493,6 +560,7 @@ function shareCopy() {
     settings: data.settings,
     flats: data.flats.map(({ phone, ...flat }) => flat),
     transactions: data.transactions,
+    services: (data.services || []).map(({ phone, ...s }) => s),
   };
   const json = JSON.stringify(copy).replace(/</g, '\\u003c');
   const page = PAGE.replace(/<script src="data\.js"><\/script>/, '').replace(/(<script id="embedded" type="application\/json">)[\s\S]*?(<\/script>)/,
@@ -569,11 +637,24 @@ function cleanTransaction(body, data) {
 }
 
 function cleanFlat(body, data, id) {
-  const flat = { number: text(body.number, 20), owner: text(body.owner, 80), phone: text(body.phone, 30) };
+  const flat = { number: text(body.number, 20), owner: text(body.owner, 80), tenant: text(body.tenant, 80), phone: text(body.phone, 30) };
   check(flat.number, 'Enter the flat number.');
   check(!data.flats.some(f => f.id !== id && f.number.toLowerCase() === flat.number.toLowerCase()),
     'That flat number already exists.');
   return flat;
+}
+
+const REPEATS = [['0','Does not repeat'], ['1','Every month'], ['3','Every 3 months'], ['6','Every 6 months'], ['12','Every year'], ['24','Every 2 years']];
+
+function cleanService(body) {
+  const s = { name: text(body.name, 80), provider: text(body.provider, 80), phone: text(body.phone, 30),
+    lastDate: text(body.lastDate, 10), dueDate: text(body.dueDate, 10), every: text(body.every, 2) || '0',
+    amount: text(body.amount, 20) === '' ? '' : money(body.amount, { allowZero: true }), notes: text(body.notes) };
+  check(s.name, 'Enter the renewal or service name.');
+  check(!s.lastDate || isDate(s.lastDate), 'Enter a valid last done date.');
+  check(!s.dueDate || isDate(s.dueDate), 'Enter a valid next due date.');
+  check(REPEATS.some(r => r[0] === s.every), 'Choose how often it repeats.');
+  return s;
 }
 
 function applySettings(body, settings) {
@@ -606,7 +687,7 @@ function describeTxn(d, t) {
   const mode = t.type === 'transfer' ? (t.mode === 'bank' ? 'Bank → Cash' : 'Cash → Bank') : (t.mode === 'bank' ? 'Online' : 'Cash');
   return [rupees(t.amount), t.type, t.category, flat, mode, dateName(t.date), t.description].filter(Boolean).join(' · ');
 }
-const describeFlat = f => `Flat ${f.number}${f.owner ? ' · ' + f.owner : ''}`;
+const describeFlat = f => `Flat ${f.number}${f.owner ? ' · ' + f.owner : ''}${f.tenant ? ' · Tenant ' + f.tenant : ''}`;
 
 // Say what one change did, by comparing the data before and after it.
 function logEntry(before, after, method, url) {
@@ -624,6 +705,10 @@ function logEntry(before, after, method, url) {
       text = resource === 'flats' ? `${describeFlat(old)}  →  ${describeFlat(now)}${old.phone !== now.phone ? ' (phone updated)' : ''}`
                                   : `${describeTxn(before, old)}  →  ${describeTxn(after, now)}`;
     }
+  } else if (resource === 'services') {
+    const source = method === 'DELETE' ? before : after;
+    const s = method === 'POST' ? source.services.at(-1) : source.services.find(x => x.id === id);
+    text = `Renewal/Service ${s.name}${s.dueDate ? ' · due ' + dateName(s.dueDate) : ''}`;
   } else if (resource === 'rates') {
     const rate = (method === 'DELETE' ? before : after).settings.rates.find(r => r.from === (id || after.changedRate));
     text = rate ? `Monthly maintenance ${rupees(rate.amount)} from ${monthName(rate.from)}` : 'Monthly maintenance amount';
@@ -713,6 +798,13 @@ function applyChange(data, method, url, body) {
     const i = find(data.flats);
     check(!data.transactions.some(t => t.flatId === id), 'This flat has payments recorded, so it cannot be deleted.');
     data.flats.splice(i, 1);
+  } else if (resource === 'services' && method === 'POST') {
+    data.services = [...(data.services || []), { id: crypto.randomUUID(), ...cleanService(body) }];
+  } else if (resource === 'services' && method === 'PUT') {
+    const i = find(data.services || []);
+    data.services[i] = { id, ...cleanService(body) };
+  } else if (resource === 'services' && method === 'DELETE') {
+    data.services.splice(find(data.services || []), 1);
   } else {
     throw new Error('Unknown action.');
   }
@@ -762,7 +854,7 @@ const yearSelect = (id, current, allLabel) => `<select id="${id}" aria-label="Ye
 
 const modeName = t => t.type === 'transfer' ? (t.mode === 'bank' ? 'Bank → Cash' : 'Cash → Bank') : (t.mode === 'bank' ? 'Online' : 'Cash');
 
-const ICONS = { Security:'🛡️', Housekeeping:'🧹', Electricity:'⚡', Water:'💧', Lift:'🛗', Generator:'⛽', Repairs:'🔧', CCTV:'📹',
+const ICONS = { Security:'🛡️', Housekeeping:'🧹', Electricity:'⚡', Water:'💧', 'Manjeera Bill':'🚰', 'Tankers Bill':'🚚', Lift:'↕️', Generator:'⛽', Repairs:'🔧', CCTV:'📹',
   'Internet & SIM':'📶', Festival:'🎉', 'Bank Charges':'🏦', Garden:'🌿', Maintenance:'🏠', 'Block B Share':'🤝', Interest:'📈',
   'Collection Adjustment':'⚖️', 'Corpus Fund':'💰', Parking:'🚗', Transfer:'🔁' };
 
@@ -807,9 +899,18 @@ function statementTabs(list) {
     .filter(([type]) => type !== 'transfer' || list.some(t => t.type === 'transfer'));
   const shown = types.some(([type]) => type === stTab) ? stTab : 'expense';
   const tabs = types.map(([type, label]) => `<button class="${shown === type ? 'active' : ''}" data-action="stTab" data-id="${type}">${label} · ${rupees(sum(list.filter(t => t.type === type)))}</button>`).join('');
-  return `<div class="subtabs noprint">${tabs}</div>` + types.map(([type, label]) => {
-    const rows = list.filter(t => t.type === type);
-    return `<div class="${shown === type ? '' : 'printonly'}"><h2 class="printtitle">${label} · ${rupees(sum(rows))}</h2>${txnTable(rows)}</div>`;
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const modes = [['', 'All', '<path d="M8 6h13M8 12h13M8 18h13M3 6h0M3 12h0M3 18h0"/>'],
+    ['bank', 'Online', '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'],
+    ['cash', 'Cash', '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M6 12h0M18 12h0"/>']];
+  const filter = shown === 'transfer' ? '' : `<div class="modes noprint" role="group" aria-label="Show online or cash">${modes.map(([m, label, icon]) =>
+    `<button class="${stMode === m ? 'active' : ''}" data-action="stMode" data-id="${m}" aria-pressed="${stMode === m}">${svg(icon)}${label}</button>`).join('')}</div>`;
+  return `<div class="subtabs noprint">${tabs}</div>${filter}` + types.map(([type, label]) => {
+    const mode = type === 'transfer' ? '' : stMode;
+    const rows = list.filter(t => t.type === type && (!mode || t.mode === mode));
+    const only = mode ? ` (${mode === 'bank' ? 'Online' : 'Cash'} only)` : '';
+    const summary = only && shown === type ? `<p class="noprint">${rows.length} transaction(s)${only} · <b>${rupees(sum(rows))}</b></p>` : '';
+    return `<div class="${shown === type ? '' : 'printonly'}"><h2 class="printtitle">${label}${only} · ${rupees(sum(rows))}</h2>${summary}${txnTable(rows)}</div>`;
   }).join('');
 }
 
@@ -877,6 +978,33 @@ const views = {
     <section class="card"><h2>Payments received for ${monthName(month)}</h2>
       ${txnTable(data.transactions.filter(t => t.flatId && t.forMonth === month)
         .sort((a, b) => flatNo(a.flatId).localeCompare(flatNo(b.flatId), undefined, { numeric:true })))}
+    </section>`;
+  },
+
+  services() {
+    const admin = loggedIn;
+    const list = [...(data.services || [])].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || a.name.localeCompare(b.name));
+    const daysLeft = s => s.dueDate ? Math.round((Date.parse(s.dueDate) - Date.parse(today())) / 86400000) : null;
+    const status = d => d === null ? ['', 'No due date'] : d < 0 ? ['bad', 'Overdue'] : d === 0 ? ['warn', 'Due today'] : d <= 30 ? ['warn', `Due in ${d} day${d === 1 ? '' : 's'}`] : ['good', 'Up to date'];
+    const row = (label, value) => value ? `<dt>${label}</dt><dd>${esc(value)}</dd>` : '';
+    const cards = list.map(s => {
+      const [style, label] = status(daysLeft(s));
+      return `<article class="svc"><header><h3>${esc(s.name)}</h3><span class="pill ${style}">${label}</span></header>
+        <dl>${row('Next due', s.dueDate && dateName(s.dueDate))}${row('Last done', s.lastDate && dateName(s.lastDate))}
+          ${row('Repeats', s.every !== '0' && REPEATS.find(r => r[0] === s.every)?.[1])}${row('Amount', s.amount !== '' && rupees(s.amount))}
+          ${row('Provider', s.provider)}${row('Phone', s.phone)}</dl>
+        ${s.notes ? `<p>${esc(s.notes)}</p>` : ''}
+        ${admin ? `<button data-action="editService" data-id="${esc(s.id)}">Edit</button>` : ''}</article>`;
+    }).join('');
+    const days = list.map(daysLeft).filter(d => d !== null);
+    return `<section class="card">
+      <div class="bar"><h2>Renewals/Services</h2>${admin ? '<button class="primary" data-action="addService">+ Add</button>' : ''}</div>
+      <div class="stats">
+        ${stat('Overdue', days.filter(d => d < 0).length, days.some(d => d < 0) ? 'bad' : '')}
+        ${stat('Due in 30 days', days.filter(d => d >= 0 && d <= 30).length)}
+        ${stat('Total items', list.length)}
+      </div>
+      ${cards ? `<div class="svc-list">${cards}</div>` : '<p class="empty">No renewals or services added yet.</p>'}
     </section>`;
   },
 
@@ -1011,20 +1139,20 @@ function yearGrid() {
   const year = month.slice(0, 4);
   const list = Array.from({ length: 12 }, (_, i) => `${year}-${pad(i + 1)}`);
   if (!data.flats.length) return '';
-  const rows = sortedFlats().map(f => `<tr><td>${loggedIn ? `<button class="flat" title="Edit flat" data-action="editFlat" data-id="${esc(f.id)}">${esc(f.number)}</button>` : `<span class="flat">${esc(f.number)}</span>`}</td>${list.map(m => {
+  const rows = sortedFlats().map(f => `<tr><td>${loggedIn ? `<button class="flat" title="Edit flat" data-action="editFlat" data-id="${esc(f.id)}">${esc(f.number)}</button>` : `<span class="flat">${esc(f.number)}</span>`}</td><td class="person">${esc(f.owner || '–')}</td><td class="person">${f.tenant ? `<span class="tenant">${esc(f.tenant)}</span>` : '<span class="none-yet">–</span>'}</td>${list.map(m => {
     const payments = data.transactions.filter(t => t.flatId === f.id && t.forMonth === m);
     const paid = sum(payments), due = rateFor(m);
     const overdue = due && m >= data.settings.billingStart && m <= thisMonth();
     const modes = [...new Set(payments.map(t => t.mode))];
     const label = !payments.length ? (overdue ? 'Due' : loggedIn ? '+' : '–') : (paid < due ? 'Part · ' : '') + (modes.length > 1 ? 'Both' : modes[0] === 'cash' ? 'Cash' : 'Online');
-    const style = !payments.length ? (overdue ? 'none' : '') : modes.includes('cash') ? 'cash' : 'online';
+    const style = !payments.length ? (overdue ? 'none' : 'blank') : modes.includes('cash') ? 'cash' : 'online';
     const tip = `Flat ${esc(f.number)}, ${monthName(m)}: ${rupees(paid)}`;
     if (!loggedIn) return `<td><span class="cell ${style}" title="${tip}">${label}</span></td>`;
     const action = payments.length ? `data-action="editTxn" data-id="${esc(payments[0].id)}"` : `data-action="payMonth" data-id="${esc(f.id)}|${m}"`;
     return `<td><button class="cell ${style}" title="${tip}" ${action}>${label}</button></td>`;
   }).join('')}</tr>`).join('');
   return `<section class="card"><h2>Month by month – ${year}${loggedIn ? ' <span class="pill">tap a box to add or edit</span>' : ''}</h2>
-    <div class="scroll"><table class="matrix"><thead><tr><th>Flat</th>${list.map(m => `<th>${new Date(m + '-01T00:00:00').toLocaleString('en-IN', { month:'short' })} ${m.slice(2, 4)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    <div class="scroll"><table class="matrix"><thead><tr><th>Flat</th><th class="person">Owner</th><th class="person">Tenant</th>${list.map(m => `<th>${new Date(m + '-01T00:00:00').toLocaleString('en-IN', { month:'short' })} ${m.slice(2, 4)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 function render() {
@@ -1066,6 +1194,10 @@ const field = (label, name, attrs = '', value = '') => `<label data-row="${name}
 const select = (label, name, options, value) => `<label data-row="${name}">${label}<select name="${name}">${options.map(([v, l]) =>
   `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
 
+// Big tap buttons for short lists, instead of a dropdown.
+const choice = (label, name, options, value) => `<fieldset class="choice" data-row="${name}"><legend>${label}</legend><div>${options.map(([v, l]) =>
+  `<label><input type="radio" name="${name}" value="${v}" ${v === (value || options[0][0]) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`;
+
 function openDialog(title, html, save) {
   $('dialogTitle').textContent = title;
   $('dialogBody').innerHTML = html;
@@ -1096,20 +1228,23 @@ function syncTxnForm() {
   }
   f.amount.min = f.category.value === 'Collection Adjustment' ? '' : '0.01';
   document.querySelector('[data-row="category"]').hidden = type === 'transfer';
-  document.querySelector('[data-row="mode"]').firstChild.textContent = type === 'transfer' ? 'Move money' : 'Online or cash';
-  f.mode.options[0].text = type === 'transfer' ? 'From bank to cash (withdrawal)' : 'Online';
-  f.mode.options[1].text = type === 'transfer' ? 'From cash to bank (deposit)' : 'Cash';
+  f.amount.inputMode = f.category.value === 'Collection Adjustment' ? 'text' : 'decimal'; // adjustments can be negative
+  const mode = document.querySelector('[data-row="mode"]');
+  mode.querySelector('legend').textContent = type === 'transfer' ? 'Move money' : 'Online or cash';
+  const [online, cash] = mode.querySelectorAll('span');
+  online.textContent = type === 'transfer' ? 'Bank → Cash' : 'Online';
+  cash.textContent = type === 'transfer' ? 'Cash → Bank' : 'Cash';
 }
 
 function txnDialog(t, isNew) {
   openDialog(isNew ? 'Add transaction' : 'Edit transaction',
-    select('Type', 'type', [['income','Income'], ['expense','Expense'], ['transfer','Transfer between bank and cash']], t.type) +
+    choice('Type', 'type', [['income','Income'], ['expense','Expense'], ['transfer','Transfer']], t.type) +
     field('Date', 'date', 'type="date" required', t.date) +
     select('Category', 'category', [], '') +
     select('Flat', 'flatId', [['', 'Choose flat'], ...sortedFlats().map(f => [f.id, `${f.number} ${f.owner}`])], t.flatId) +
     field('Maintenance for month', 'forMonth', 'type="month"', t.forMonth || month) +
     field('Amount (₹)', 'amount', 'type="number" min="0.01" step="0.01" required', t.amount) +
-    select('Type', 'mode', [['bank','Online'], ['cash','Cash']], t.mode) +
+    choice('Online or cash', 'mode', [['bank','Online'], ['cash','Cash']], t.mode) +
     field('Details (bill no., paid to, notes)', 'description', 'maxlength="200"', t.description),
     values => isNew ? api('POST', '/api/transactions', values) : api('PUT', '/api/transactions/' + t.id, values));
   const category = $('dialogForm').elements.category;
@@ -1121,10 +1256,25 @@ function txnDialog(t, isNew) {
 function flatDialog(flat) {
   openDialog(flat ? 'Edit flat' : 'Add flat',
     field('Flat number', 'number', 'required maxlength="20"', flat?.number) +
-    field('Owner / resident name', 'owner', 'maxlength="80"', flat?.owner) +
+    field('Owner name', 'owner', 'maxlength="80"', flat?.owner) +
+    field('Tenant name (only if rented)', 'tenant', 'maxlength="80"', flat?.tenant) +
     field('Phone (visible only after login)', 'phone', 'maxlength="30"', flat?.phone),
     values => flat ? api('PUT', '/api/flats/' + flat.id, values) : api('POST', '/api/flats', values));
   if (flat) $('dialogBody').insertAdjacentHTML('beforeend', `<button type="button" class="link del" data-action="delFlat" data-id="${esc(flat.id)}">Delete this flat</button>`);
+}
+
+function serviceDialog(s) {
+  openDialog(s ? 'Edit renewal/service' : 'Add renewal/service',
+    field('Name (e.g. Lift AMC, water tank cleaning)', 'name', 'required maxlength="80"', s?.name) +
+    field('Next due date', 'dueDate', 'type="date"', s?.dueDate) +
+    field('Last done date', 'lastDate', 'type="date"', s?.lastDate) +
+    select('Repeats', 'every', REPEATS, s?.every || '12') +
+    field('Amount (₹)', 'amount', 'type="number" min="0" step="0.01"', s?.amount) +
+    field('Provider / company', 'provider', 'maxlength="80"', s?.provider) +
+    field('Phone (visible only after login)', 'phone', 'maxlength="30"', s?.phone) +
+    field('Notes', 'notes', 'maxlength="200"', s?.notes),
+    values => s ? api('PUT', '/api/services/' + s.id, values) : api('POST', '/api/services', values));
+  if (s) $('dialogBody').insertAdjacentHTML('beforeend', `<button type="button" class="link del" data-action="delService" data-id="${esc(s.id)}">Delete this item</button>`);
 }
 
 /* ---------- events ---------- */
@@ -1187,6 +1337,7 @@ const actions = {
     loggedIn = false; fileHandle = null; drivePassword = ''; session.set('');
     if (DRIVE_URL) delete data.log;
     if (DRIVE_URL) data.flats = data.flats.map(({ phone, ...flat }) => flat);
+    if (DRIVE_URL && data.services) data.services = data.services.map(({ phone, ...s }) => s);
     render();
   },
   close: () => $('dialog').close(),
@@ -1205,9 +1356,13 @@ const actions = {
     txnDialog({ type: onList ? txnTab : stTab, date: chosen === thisMonth() ? today() : chosen + '-01', forMonth: chosen, mode:'bank' }, true);
   },
   stTab(type) { stTab = type; render(); },
+  stMode(mode) { stMode = mode || ''; render(); },
   txnTab(type) { txnTab = type; filters.category = ''; render(); },
   editTxn: id => txnDialog(data.transactions.find(t => t.id === id), false),
   delTxn: id => confirm('Delete this transaction? This cannot be undone.') && change('DELETE', '/api/transactions/' + id),
+  addService: () => serviceDialog(),
+  editService: id => serviceDialog(data.services.find(s => s.id === id)),
+  delService(id) { if (confirm('Delete this renewal/service?')) { $('dialog').close(); change('DELETE', '/api/services/' + id); } },
   addFlat: () => flatDialog(),
   editFlat: id => flatDialog(data.flats.find(f => f.id === id)),
   delFlat(id) { if (confirm(`Delete flat ${flatNo(id)}?`)) { $('dialog').close(); change('DELETE', '/api/flats/' + id); } },
