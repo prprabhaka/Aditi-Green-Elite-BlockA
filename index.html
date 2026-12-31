@@ -99,6 +99,9 @@
   .svc dt { color:var(--muted); } .svc dd { margin:0; text-align:right; font-weight:500; overflow-wrap:anywhere; }
   .svc p { margin:0; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
   .svc button { align-self:flex-start; margin-top:auto; }
+  .who-row { display:flex; gap:10px; align-items:center; }
+  .role-ico { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:12px; background:var(--soft); font-size:19px; }
+  .call { display:block; padding:9px 12px; border-radius:12px; background:var(--soft); color:var(--brand); font-weight:700; text-decoration:none; text-align:center; }
   .tenant { display:inline-block; padding:2px 8px; border-radius:8px; background:var(--soft); color:var(--brand); }
   .none-yet { color:var(--muted); }
   .matrix th:first-child, .matrix td:first-child { position:sticky; left:0; background:var(--solid); text-align:left; }
@@ -143,6 +146,7 @@
   .subtabs button.active, .subtabs button.active:hover { color:#fff; box-shadow:0 10px 20px -10px rgba(20,20,60,.6); }
   .subtabs button[data-id=expense].active { background:linear-gradient(120deg, #b42318, #e0483b); }
   .subtabs button[data-id=income].active { background:linear-gradient(120deg, #066038, #0f8a55); }
+  .subtabs button[data-id=renewals].active, .subtabs button[data-id=contacts].active { background:linear-gradient(120deg, #00474b, #00807f); }
   .subtabs button[data-id=transfer].active { background:linear-gradient(120deg, #00474b, #00807f); }
 
   .modes { display:flex; justify-content:flex-end; gap:6px; margin:-4px 0 10px; }
@@ -415,6 +419,7 @@ const noFilters = () => ({ year:'', month:'', category:'', mode:'', search:'' })
 let filters = noFilters();
 let txnTab = 'expense';   // income, expense or transfer
 let stTab = 'expense';    // the same, for the monthly statement
+let svcTab = 'renewals';  // on the services tab: renewals or contacts
 let stMode = '';          // statement rows: all (''), 'bank' (online) or 'cash'
 let catMonth = '';
 let catYear = '';
@@ -561,7 +566,8 @@ function shareCopy() {
     settings: data.settings,
     flats: data.flats.map(({ phone, ...flat }) => flat),
     transactions: data.transactions,
-    services: (data.services || []).map(({ phone, ...s }) => s),
+    services: data.services || [],
+    contacts: data.contacts || [],
   };
   const json = JSON.stringify(copy).replace(/</g, '\\u003c');
   const page = PAGE.replace(/<script src="data\.js"><\/script>/, '').replace(/(<script id="embedded" type="application\/json">)[\s\S]*?(<\/script>)/,
@@ -658,6 +664,16 @@ function cleanService(body) {
   return s;
 }
 
+// Technicians and vendors. Their numbers are shown to everyone, so residents can call.
+const ROLES = { Lift:'↕️', Generator:'⛽', Plumber:'🔧', Electrician:'⚡', 'Water tanker':'🚚', Security:'🛡️', Housekeeping:'🧹', CCTV:'📹', Internet:'📶', Carpenter:'🪚', Painter:'🎨' };
+
+function cleanContact(body) {
+  const c = { role: text(body.role, 40), name: text(body.name, 80), phone: text(body.phone, 30), phone2: text(body.phone2, 30), notes: text(body.notes) };
+  check(c.role, 'Enter the type of work, for example Plumber.');
+  check(c.phone, 'Enter the phone number.');
+  return c;
+}
+
 function applySettings(body, settings) {
   if ('associationName' in body) {
     check(text(body.associationName, 80), 'Enter the association name.');
@@ -706,6 +722,10 @@ function logEntry(before, after, method, url) {
       text = resource === 'flats' ? `${describeFlat(old)}  →  ${describeFlat(now)}${old.phone !== now.phone ? ' (phone updated)' : ''}`
                                   : `${describeTxn(before, old)}  →  ${describeTxn(after, now)}`;
     }
+  } else if (resource === 'contacts') {
+    const source = method === 'DELETE' ? before : after;
+    const c = method === 'POST' ? source.contacts.at(-1) : source.contacts.find(x => x.id === id);
+    text = `Contact ${c.role}${c.name ? ' · ' + c.name : ''}`;
   } else if (resource === 'services') {
     const source = method === 'DELETE' ? before : after;
     const s = method === 'POST' ? source.services.at(-1) : source.services.find(x => x.id === id);
@@ -806,6 +826,13 @@ function applyChange(data, method, url, body) {
     data.services[i] = { id, ...cleanService(body) };
   } else if (resource === 'services' && method === 'DELETE') {
     data.services.splice(find(data.services || []), 1);
+  } else if (resource === 'contacts' && method === 'POST') {
+    data.contacts = [...(data.contacts || []), { id: crypto.randomUUID(), ...cleanContact(body) }];
+  } else if (resource === 'contacts' && method === 'PUT') {
+    const i = find(data.contacts || []);
+    data.contacts[i] = { id, ...cleanContact(body) };
+  } else if (resource === 'contacts' && method === 'DELETE') {
+    data.contacts.splice(find(data.contacts || []), 1);
   } else {
     throw new Error('Unknown action.');
   }
@@ -993,12 +1020,16 @@ const views = {
       return `<article class="svc"><header><h3>${esc(s.name)}</h3><span class="pill ${style}">${label}</span></header>
         <dl>${row('Next due', s.dueDate && dateName(s.dueDate))}${row('Last done', s.lastDate && dateName(s.lastDate))}
           ${row('Repeats', s.every !== '0' && REPEATS.find(r => r[0] === s.every)?.[1])}${row('Amount', s.amount !== '' && rupees(s.amount))}
-          ${row('Provider', s.provider)}${row('Phone', s.phone)}</dl>
+          ${row('Provider', s.provider)}</dl>
+        ${callLink(s.phone)}
         ${s.notes ? `<p>${esc(s.notes)}</p>` : ''}
         ${admin ? `<button data-action="editService" data-id="${esc(s.id)}">Edit</button>` : ''}</article>`;
     }).join('');
     const days = list.map(daysLeft).filter(d => d !== null);
-    return `<section class="card">
+    const tabs = `<div class="subtabs">${[['renewals', 'Renewals/Services', list.length], ['contacts', 'Contacts', (data.contacts || []).length]].map(([id, label, n]) =>
+      `<button class="${svcTab === id ? 'active' : ''}" data-action="svcTab" data-id="${id}">${label} · ${n}</button>`).join('')}</div>`;
+    if (svcTab === 'contacts') return tabs + contactsSection();
+    return tabs + `<section class="card">
       <div class="bar"><h2>Renewals/Services</h2>${admin ? '<button class="primary" data-action="addService">+ Add</button>' : ''}</div>
       <div class="stats">
         ${stat('Overdue', days.filter(d => d < 0).length, days.some(d => d < 0) ? 'bad' : '')}
@@ -1190,6 +1221,22 @@ function render() {
   $('view').innerHTML = needsRate + views[tab]();
 }
 
+// Tap-to-call button for a service or contact number.
+const callLink = n => n ? `<a class="call" href="tel:${esc(n.replace(/[^\d+]/g, ''))}">📞 ${esc(n)}</a>` : '';
+
+function contactsSection() {
+  const admin = loggedIn;
+  const cards = [...(data.contacts || [])].sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name)).map(c =>
+    `<article class="svc"><div class="who-row"><span class="role-ico" aria-hidden="true">${ROLES[c.role] || '👷'}</span><div><h3>${esc(c.role)}</h3>${c.name ? `<p>${esc(c.name)}</p>` : ''}</div></div>
+      ${callLink(c.phone)}${callLink(c.phone2)}
+      ${c.notes ? `<p>${esc(c.notes)}</p>` : ''}
+      ${admin ? `<button data-action="editContact" data-id="${esc(c.id)}">Edit</button>` : ''}</article>`).join('');
+  return `<section class="card">
+    <div class="bar"><h2>Contacts</h2>${admin ? '<button class="primary" data-action="addContact">+ Add contact</button>' : ''}</div>
+    ${cards ? `<div class="svc-list">${cards}</div>` : '<p class="empty">No contacts added yet.</p>'}
+  </section>`;
+}
+
 /* ---------- dialogs ---------- */
 
 const field = (label, name, attrs = '', value = '') => `<label data-row="${name}">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
@@ -1273,10 +1320,22 @@ function serviceDialog(s) {
     select('Repeats', 'every', REPEATS, s?.every || '12') +
     field('Amount (₹)', 'amount', 'type="number" min="0" step="0.01"', s?.amount) +
     field('Provider / company', 'provider', 'maxlength="80"', s?.provider) +
-    field('Phone (visible only after login)', 'phone', 'maxlength="30"', s?.phone) +
+    field('Phone (visible to everyone)', 'phone', 'type="tel" maxlength="30"', s?.phone) +
     field('Notes', 'notes', 'maxlength="200"', s?.notes),
     values => s ? api('PUT', '/api/services/' + s.id, values) : api('POST', '/api/services', values));
   if (s) $('dialogBody').insertAdjacentHTML('beforeend', `<button type="button" class="link del" data-action="delService" data-id="${esc(s.id)}">Delete this item</button>`);
+}
+
+function contactDialog(c) {
+  openDialog(c ? 'Edit contact' : 'Add contact',
+    field('Type of work (e.g. Lift, Plumber)', 'role', 'required maxlength="40" list="roles"', c?.role) +
+    `<datalist id="roles">${Object.keys(ROLES).map(r => `<option value="${r}">`).join('')}</datalist>` +
+    field('Name / company', 'name', 'maxlength="80"', c?.name) +
+    field('Phone (visible to everyone)', 'phone', 'type="tel" required maxlength="30"', c?.phone) +
+    field('Second phone (optional)', 'phone2', 'type="tel" maxlength="30"', c?.phone2) +
+    field('Notes', 'notes', 'maxlength="200"', c?.notes),
+    values => c ? api('PUT', '/api/contacts/' + c.id, values) : api('POST', '/api/contacts', values));
+  if (c) $('dialogBody').insertAdjacentHTML('beforeend', `<button type="button" class="link del" data-action="delContact" data-id="${esc(c.id)}">Delete this contact</button>`);
 }
 
 /* ---------- events ---------- */
@@ -1339,7 +1398,6 @@ const actions = {
     loggedIn = false; fileHandle = null; drivePassword = ''; session.set('');
     if (DRIVE_URL) delete data.log;
     if (DRIVE_URL) data.flats = data.flats.map(({ phone, ...flat }) => flat);
-    if (DRIVE_URL && data.services) data.services = data.services.map(({ phone, ...s }) => s);
     render();
   },
   close: () => $('dialog').close(),
@@ -1358,10 +1416,14 @@ const actions = {
     txnDialog({ type: onList ? txnTab : stTab, date: chosen === thisMonth() ? today() : chosen + '-01', forMonth: chosen, mode:'bank' }, true);
   },
   stTab(type) { stTab = type; render(); },
+  svcTab(id) { svcTab = id; render(); },
   stMode(mode) { stMode = mode || ''; render(); },
   txnTab(type) { txnTab = type; filters.category = ''; render(); },
   editTxn: id => txnDialog(data.transactions.find(t => t.id === id), false),
   delTxn: id => confirm('Delete this transaction? This cannot be undone.') && change('DELETE', '/api/transactions/' + id),
+  addContact: () => contactDialog(),
+  editContact: id => contactDialog(data.contacts.find(c => c.id === id)),
+  delContact(id) { if (confirm('Delete this contact?')) { $('dialog').close(); change('DELETE', '/api/contacts/' + id); } },
   addService: () => serviceDialog(),
   editService: id => serviceDialog(data.services.find(s => s.id === id)),
   delService(id) { if (confirm('Delete this renewal/service?')) { $('dialog').close(); change('DELETE', '/api/services/' + id); } },
